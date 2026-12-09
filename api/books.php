@@ -55,7 +55,31 @@ try {
         exit;
     }
 
-    header('Allow: GET, POST');
+    if ($method === 'DELETE') {
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+
+        if ($id === false) {
+            http_response_code(422);
+            echo json_encode(['error' => 'A valid positive book ID is required.']);
+            exit;
+        }
+
+        $statement = $pdo->prepare('DELETE FROM books WHERE id = :id');
+        $statement->execute([':id' => $id]);
+
+        if ($statement->rowCount() === 0) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Book not found.']);
+            exit;
+        }
+
+        http_response_code(204);
+        exit;
+    }
+
+    header('Allow: GET, POST, DELETE');
     http_response_code(405);
     echo json_encode(['error' => 'Method not allowed.']);
 } catch (JsonException $exception) {
