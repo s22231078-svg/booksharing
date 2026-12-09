@@ -1,8 +1,74 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Add a book to share with your community."><title>Add a book — Booksharing</title><link rel="stylesheet" href="styles.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Add and manage books shared with your community.">
+  <title>Add a book — Booksharing</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+  <script src="manage-books.js" defer></script>
+</head>
 <body data-page="add-book">
-  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">B</span><span>Booksharing</span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="books.html">Books</a><a class="nav-link" href="add-book.html">Add a book</a></nav><div class="nav-actions"><a class="button button-ghost" href="login.html">Log in</a><a class="button button-primary" href="register.html">Register</a></div></header>
-  <main class="page-main form-page"><div class="form-intro"><span class="eyebrow">PASS IT FORWARD</span><h1>Add a book</h1><p>Your bookshelf could be someone else's next great read. Add a few details to list your book.</p></div><form class="panel-form" id="bookForm"><div class="field"><label for="bookTitle">Book title <span aria-hidden="true">*</span></label><input id="bookTitle" name="title" required maxlength="160" placeholder="e.g. The Little Prince"></div><div class="field"><label for="bookAuthor">Author <span aria-hidden="true">*</span></label><input id="bookAuthor" name="author" required maxlength="160" placeholder="Author name"></div><div class="field"><label for="bookCategory">Category</label><select id="bookCategory" name="category"><option>Fiction</option><option>Non-fiction</option><option>Biography</option></select></div><div class="field"><label for="bookDescription">Description</label><textarea id="bookDescription" name="description" rows="4" maxlength="1000" placeholder="Tell readers a little about the book"></textarea></div><div class="field"><label for="bookOwner">Your name</label><input id="bookOwner" name="owner" maxlength="100" placeholder="How should readers address you?"></div><button class="button button-primary button-large" type="submit">Add to the shelf</button><p class="form-note">This demo saves your listing in this browser. A shared online database needs a server and database connection.</p></form></main>
-  <footer><a class="brand brand-footer" href="index.html"><span class="brand-mark">B</span><span>Booksharing</span></a><p>Read. Share. Grow.</p></footer><div class="toast" id="toast" role="status" aria-live="polite"></div><script src="script.js" defer></script>
-</body></html>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">B</span><span>Booksharing</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="books.html">Browse books</a>
+      <a class="nav-link" href="add-book.html">Add a book</a>
+      <a class="nav-link" href="login.html">Sign in</a>
+    </nav>
+  </header>
+
+  <main class="page-main form-page">
+    <section class="form-intro">
+      <span class="eyebrow">PASS IT FORWARD</span>
+      <h1>Add a book</h1>
+      <p>Your bookshelf could be someone else's next great read. Add a few details to share it.</p>
+    </section>
+
+    <form class="book-form" id="bookForm">
+      <label for="title">Book title</label>
+      <input id="title" name="title" type="text" maxlength="160" required>
+
+      <label for="author">Author</label>
+      <input id="author" name="author" type="text" maxlength="160" required>
+
+      <label for="category">Category</label>
+      <select id="category" name="category" required>
+        <option value="">Choose a category</option>
+        <option value="Fiction">Fiction</option>
+        <option value="Non-fiction">Non-fiction</option>
+        <option value="Biography">Biography</option>
+      </select>
+
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="4"></textarea>
+
+      <label for="owner">Your name</label>
+      <input id="owner" name="owner" type="text">
+
+      <button class="button button-primary" type="submit">Add book</button>
+    </form>
+
+    <section class="catalog" aria-labelledby="manageBooksTitle" style="margin-top:3rem">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">YOUR CATALOGUE</span>
+          <h2 id="manageBooksTitle">Manage books</h2>
+          <p class="lead">Remove a book from the shared database using its Delete button.</p>
+        </div>
+      </div>
+      <p id="manageBooksStatus" role="status" aria-live="polite">Loading books…</p>
+      <div id="manageBooksGrid" class="book-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand brand-footer" href="index.html"><span class="brand-mark">B</span><span>Booksharing</span></a>
+    <p>Read. Share. Grow.</p>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
