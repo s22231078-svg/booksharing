@@ -12,16 +12,16 @@ A responsive multi-page book-sharing website built with plain HTML, CSS, and Jav
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the project directory:
+For a static preview, open `index.html` or serve the project directory:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`.
+This static preview cannot load or save shared books. To use the catalogue, configure the PHP/MySQL backend as described below and run the site through PHP hosting.
 
 ## Data and database
 
-The front-end demo stores newly added books in browser `localStorage`; that data is private to the browser and is not shared across visitors. Login and registration forms are presentation-only and do not authenticate users. `database/schema.sql` provides a PostgreSQL starter schema for users, books, and borrow requests, plus sample book records.
+The book catalogue uses the PHP API in `api/books.php` and a shared MySQL database. Deploy the site to PHP hosting, configure `BOOKSHARING_DB_PASSWORD`, and create the `books` table before adding books; see [MySQL backend setup](docs/database-setup.md). The catalogue does not save books to browser storage, so every computer sees the same database contents. GitHub Pages and a local static server cannot run this backend.
 
-A production site needs a trusted backend/API connected to PostgreSQL. Never put database credentials or plaintext passwords in browser JavaScript. Hash passwords server-side using a modern password-hashing algorithm.
+Login and registration forms are presentation-only and do not authenticate users. Never put database credentials or plaintext passwords in browser JavaScript. Hash passwords server-side using a modern password-hashing algorithm.

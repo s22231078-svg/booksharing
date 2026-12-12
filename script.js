@@ -1,21 +1,5 @@
-const STORAGE_KEY = 'booksharing-books-v2';
 const API_URL = 'api/books.php';
-const seedBooks = [
-  { id: 'seed-1', title: 'The Little Prince', author: 'Antoine de Saint-Exupéry', category: 'Fiction', description: 'A timeless story of wonder and friendship.', owner: 'Amelia', color: '#315a73' },
-  { id: 'seed-2', title: 'Sapiens', author: 'Yuval Noah Harari', category: 'Non-fiction', description: 'A sweeping history of humankind.', owner: 'Jordan', color: '#b87552' },
-  { id: 'seed-3', title: 'Educated', author: 'Tara Westover', category: 'Biography', description: 'A memoir about family, faith, and learning.', owner: 'Sam', color: '#2a9d8f' },
-  { id: 'seed-4', title: 'The Creative Act', author: 'Rick Rubin', category: 'Non-fiction', description: 'An invitation to live creatively.', owner: 'Morgan', color: '#c19a55' }
-];
 const palette = ['#315a73', '#b87552', '#2a9d8f', '#c19a55'];
-
-function getLocalBooks() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : seedBooks;
-  } catch {
-    return seedBooks;
-  }
-}
 
 function escapeHTML(value) {
   const node = document.createElement('span');
@@ -33,22 +17,16 @@ function showToast(message) {
 }
 
 async function getBooks() {
-  try {
-    const response = await fetch(API_URL, { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error('Database request failed');
-    const books = await response.json();
-    if (Array.isArray(books)) {
-      return books.map((book, index) => ({
-        ...book,
-        description: book.description || 'A shared book in the community catalogue.',
-        owner: book.owner || 'Community',
-        color: palette[index % palette.length]
-      }));
-    }
-  } catch (error) {
-    console.warn('Using local fallback:', error);
-  }
-  return getLocalBooks();
+  const response = await fetch(API_URL, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error(`Could not load books (HTTP ${response.status}).`);
+  const books = await response.json();
+  if (!Array.isArray(books)) throw new Error('The books API returned an unexpected response.');
+  return books.map((book, index) => ({
+    ...book,
+    description: book.description || 'A shared book in the community catalogue.',
+    owner: book.owner || 'Community',
+    color: palette[index % palette.length]
+  }));
 }
 
 async function deleteBook(id) {
@@ -74,6 +52,7 @@ if (grid) {
   let activeCategory = 'All';
   const search = document.querySelector('#searchInput');
   const empty = document.querySelector('#emptyState');
+  const status = document.querySelector('#catalogStatus');
 
   function renderBooks() {
     const term = search ? search.value.trim().toLowerCase() : '';
@@ -146,11 +125,19 @@ if (grid) {
 
   getBooks().then(databaseBooks => {
     books = databaseBooks;
+    if (status) status.textContent = '';
     renderBooks();
+  }).catch(error => {
+    books = [];
+    if (status) status.textContent = error instanceof TypeError
+      ? 'Cannot reach the shared catalogue. Open this site on PHP hosting with its database configured.'
+      : error.message;
+    if (empty) empty.hidden = false;
+    if (empty) empty.textContent = 'Books are unavailable right now. Please try again later.';
   });
 }
 
-// Add-book page: shared database API when available, with browser fallback.
+// Add-book page: books must be saved to the shared database.
 const bookForm = document.querySelector('#bookForm');
 if (bookForm) bookForm.addEventListener('submit', async event => {
   event.preventDefault();
@@ -168,27 +155,23 @@ if (bookForm) bookForm.addEventListener('submit', async event => {
       body: JSON.stringify({ title, author, category })
     });
 
-    if (!response.ok) throw new Error('Could not add the book to the database.');
+    if (!response.ok) {
+      let message = `Could not add the book (HTTP ${response.status}).`;
+      try {
+        const result = await response.json();
+        if (result.error) message = result.error;
+      } catch {}
+      throw new Error(message);
+    }
     bookForm.reset();
     showToast('Book added to the shared database.');
+    setTimeout(() => { window.location.href = 'books.html'; }, 800);
   } catch (error) {
-    const book = {
-      id: `local-${Date.now()}`,
-      title,
-      author,
-      category,
-      description: data.get('description')?.trim() || 'A shared book in the community catalogue.',
-      owner: data.get('owner')?.trim() || 'Community',
-      color: palette[0]
-    };
-    const books = getLocalBooks();
-    books.unshift(book);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-    bookForm.reset();
-    showToast(error.message + ' Saved in this browser instead.');
+    showToast(error instanceof TypeError
+      ? 'Cannot reach the shared catalogue. Check that this site is running on PHP hosting with its database configured.'
+      : error.message);
   } finally {
     if (submitButton) submitButton.disabled = false;
-    setTimeout(() => { window.location.href = 'books.html'; }, 800);
   }
 });
 
